@@ -1,0 +1,109 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quizzes | Taskflow</title>
+    <link rel="stylesheet" href="{% static 'main/css/tasks.css' %}">
+</head>
+<body>
+    <main class="app-shell">
+        <nav class="topbar">
+            <a class="brand" href="{% url 'task-list' %}"><span class="brand-mark">✓</span><span>Taskflow</span></a>
+            <div class="topbar-actions">
+                <a class="nav-link" href="{% url 'task-list' %}">Tasks</a>
+                <a class="nav-link active" href="{% url 'quiz-list' %}">Quizzes</a>
+                <a class="nav-link" href="{% url 'quiz-list' %}#my-quizzes">My quizzes</a>
+                <a class="nav-link" href="{% url 'quiz-list' %}#available-quizzes"><span class="nav-action-icon" aria-hidden="true">▶</span>Attempt quiz</a>
+                <a class="nav-link" href="{% url 'quiz-create' %}"><span class="nav-action-icon" aria-hidden="true">+</span>Create quiz</a>
+                <span class="user-greeting">Hi, {{ request.user.username }}</span>
+                <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="logout-button" type="submit">Log out</button></form>
+            </div>
+        </nav>
+        <section class="hero">
+            <div>
+                <p class="eyebrow">Learn and practice</p>
+                <h1>Your quiz space</h1>
+                <p class="hero-copy">Build a quiz, share it with learners, or test yourself with a published quiz.</p>
+            </div>
+            <a class="button button-primary" href="{% url 'quiz-create' %}">
+                <span class="button-icon quiz-create-icon" aria-hidden="true">+</span>
+                Create quiz
+            </a>
+        </section>
+
+        <section class="quiz-section" id="my-quizzes" aria-labelledby="my-quizzes-heading">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Your creations</p>
+                    <h2 id="my-quizzes-heading">My quizzes</h2>
+                </div>
+                <span class="section-count">{{ my_quizzes|length }} {% if my_quizzes|length == 1 %}quiz{% else %}quizzes{% endif %}</span>
+            </div>
+            {% if my_quizzes %}
+                <div class="quiz-grid">
+                    {% for quiz in my_quizzes %}
+                        <article class="quiz-card">
+                            <span class="quiz-card-icon">✦</span>
+                            <span class="quiz-published">Published</span>
+                            <h3>{{ quiz.title }}</h3>
+                            <p>{{ quiz.description|default:"Your quiz is ready to attempt." }}</p>
+                            <p class="quiz-question-count">{{ quiz.question_count }} question{{ quiz.question_count|pluralize }}</p>
+                            <div class="quiz-actions">
+                                <a class="button button-primary button-compact" href="{% url 'quiz-take' quiz.pk %}">
+                                    <span class="button-icon quiz-play-icon" aria-hidden="true">▶</span>
+                                    Attempt quiz
+                                </a>
+                                <a class="button button-secondary button-compact" href="{% url 'quiz-update' quiz.pk %}">Edit</a>
+                                <a class="button button-danger button-compact" href="{% url 'quiz-delete' quiz.pk %}">Delete</a>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="quiz-empty">
+                    <h3>Your quizzes will appear here</h3>
+                    <p>Create one with your own questions, then attempt it from this page.</p>
+                    <a class="button button-primary button-compact" href="{% url 'quiz-create' %}">
+                        <span class="button-icon quiz-create-icon" aria-hidden="true">+</span>
+                        Create your first quiz
+                    </a>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="quiz-section" id="available-quizzes" aria-labelledby="available-quizzes-heading">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Keep learning</p>
+                    <h2 id="available-quizzes-heading">Available quizzes</h2>
+                </div>
+            </div>
+            {% if quizzes %}
+                <div class="quiz-grid">
+                    {% for quiz in quizzes %}
+                        <article class="quiz-card">
+                            <span class="quiz-card-icon">✦</span>
+                            <h3>{{ quiz.title }}</h3>
+                            <p>{{ quiz.description|default:"Test your knowledge with this quiz." }}</p>
+                            <p class="quiz-question-count">{{ quiz.question_count }} question{{ quiz.question_count|pluralize }}</p>
+                            <div class="quiz-actions">
+                                <a class="button button-primary button-compact" href="{% url 'quiz-take' quiz.pk %}">
+                                    <span class="button-icon quiz-play-icon" aria-hidden="true">▶</span>
+                                    Attempt quiz
+                                </a>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="quiz-empty">
+                    <h3>No other published quizzes yet</h3>
+                    <p>Your published quizzes are ready above. Create one whenever you like.</p>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Delete quiz | Taskflow</title>
+    <link rel="stylesheet" href="{% static 'main/css/tasks.css' %}">
+</head>
+<body>
+    <main class="app-shell narrow-shell">
+        <nav class="topbar">
+            <a class="brand" href="{% url 'task-list' %}"><span class="brand-mark">✓</span><span>Taskflow</span></a>
+        </nav>
+        <section class="delete-card">
+            <div class="delete-icon">⌫</div>
+            <p class="eyebrow">Delete quiz</p>
+            <h1>Are you sure?</h1>
+            <p class="delete-copy">“{{ quiz.title }}” and all its questions, attempts, and submitted answers will be permanently removed.</p>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-actions delete-actions">
+                    <button class="button button-danger confirm-delete" type="submit">
+                        <span class="button-icon">⌫</span>
+                        Confirm delete
+                    </button>
+                    <a class="button button-secondary" href="{% url 'quiz-list' %}">Cancel</a>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

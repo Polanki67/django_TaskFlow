@@ -1,0 +1,103 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if quiz %}Edit quiz{% else %}Create quiz{% endif %} | Taskflow</title>
+    <link rel="stylesheet" href="{% static 'main/css/tasks.css' %}">
+</head>
+<body>
+    <main class="app-shell narrow-shell">
+        <nav class="topbar">
+            <a class="brand" href="{% url 'task-list' %}"><span class="brand-mark">✓</span><span>Taskflow</span></a>
+            <a class="nav-link" href="{% url 'quiz-list' %}">Quizzes</a>
+        </nav>
+        <section class="form-card quiz-builder-card">
+            <a class="back-link" href="{% url 'quiz-list' %}">← Back to quizzes</a>
+            <p class="eyebrow">{% if quiz %}Manage your quiz{% else %}Build and learn{% endif %}</p>
+            <h1>{% if quiz %}Edit quiz{% else %}Create a quiz{% endif %}</h1>
+            <p class="form-intro">Add at least one question. Saving publishes the quiz so you can attempt it right away.</p>
+            <form method="post" id="quiz-builder-form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+                <div class="quiz-details-fields">
+                    {% for field in form %}
+                        <div class="field-group{% if field.name == 'description' %} field-full{% endif %}">
+                            {{ field.label_tag }}
+                            {{ field }}
+                            {% for error in field.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="question-builder-heading">
+                    <div>
+                        <h2>Questions</h2>
+                        <p>Add clear questions for your quiz takers.</p>
+                    </div>
+                    <button class="button button-secondary button-compact" type="button" id="add-question">+ Add question</button>
+                </div>
+                {{ question_formset.management_form }}
+                {% if question_formset.non_form_errors %}
+                    <div class="form-alert" role="alert">{{ question_formset.non_form_errors }}</div>
+                {% endif %}
+                <div class="question-list" id="question-list">
+                    {% for question_form in question_formset %}
+                        <article class="question-row">
+                            {% for hidden in question_form.hidden_fields %}{{ hidden }}{% endfor %}
+                            <div class="question-row-heading">
+                                <span class="question-index">Question {{ forloop.counter }}</span>
+                                {% if question_form.DELETE %}
+                                    <label class="question-delete">{{ question_form.DELETE }} Remove</label>
+                                {% endif %}
+                            </div>
+                            {{ question_form.text.label_tag }}
+                            {{ question_form.text }}
+                            {% for error in question_form.text.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+                            {% for error in question_form.non_field_errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+                        </article>
+                    {% endfor %}
+                </div>
+                <template id="question-template">
+                    <article class="question-row">
+                        {% for hidden in question_formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+                        <div class="question-row-heading">
+                            <span class="question-index">New question</span>
+                            <label class="question-delete">{{ question_formset.empty_form.DELETE }} Remove</label>
+                        </div>
+                        {{ question_formset.empty_form.text.label_tag }}
+                        {{ question_formset.empty_form.text }}
+                    </article>
+                </template>
+                <div class="form-actions">
+                    <button class="button button-primary save-button" type="submit">
+                        <span class="button-icon">✓</span>
+                        {% if quiz %}Save and attempt quiz{% else %}Create and attempt quiz{% endif %}
+                    </button>
+                    <a class="button button-secondary" href="{% url 'quiz-list' %}">Cancel</a>
+                </div>
+            </form>
+        </section>
+    </main>
+    <script>
+        const addQuestionButton = document.querySelector('#add-question');
+        const questionList = document.querySelector('#question-list');
+        const questionTemplate = document.querySelector('#question-template');
+        const totalForms = document.querySelector('#id_questions-TOTAL_FORMS');
+
+        addQuestionButton.addEventListener('click', () => {
+            const index = Number(totalForms.value);
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = questionTemplate.innerHTML.replace(/__prefix__/g, String(index));
+            const questionRow = wrapper.firstElementChild;
+            questionRow.querySelector('.question-index').textContent = `Question ${index + 1}`;
+            const orderInput = questionRow.querySelector('[name$="-order"]');
+            if (orderInput) orderInput.value = String(index);
+            questionList.appendChild(questionRow);
+            totalForms.value = String(index + 1);
+            questionRow.querySelector('textarea').focus();
+        });
+    </script>
+</body>
+</html>

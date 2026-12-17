@@ -1,0 +1,18 @@
+{% load i18n %}
+<details data-filter-title="{{ title }}" open>
+    <summary>{% blocktranslate with filter_title=title %}By {{ filter_title }}{% endblocktranslate %}</summary>
+    <form method="get">
+        {% for key, value in request.GET.items %}
+            {% if key != spec.parameter_name %}
+                <input type="hidden" name="{{ key }}" value="{{ value }}">
+            {% endif %}
+        {% endfor %}
+        <input type="date" name="{{ spec.parameter_name }}" value="{{ spec.value|default_if_none:'' }}">
+        <button type="submit">{% translate "Search" %}</button>
+    </form>
+    {% for choice in choices %}
+        {% if forloop.first %}
+            <p><a href="{{ choice.query_string|iriencode }}">{% translate "Clear date" %}</a></p>
+        {% endif %}
+    {% endfor %}
+</details>

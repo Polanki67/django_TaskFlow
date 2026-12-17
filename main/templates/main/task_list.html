@@ -1,0 +1,128 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Task Board</title>
+    <link rel="stylesheet" href="{% static 'main/css/tasks.css' %}">
+</head>
+<body>
+    <main class="app-shell">
+        <nav class="topbar">
+            <a class="brand" href="{% url 'task-list' %}">
+                <span class="brand-mark">✓</span>
+                <span>Taskflow</span>
+            </a>
+            <div class="topbar-actions">
+                <a class="nav-link" href="{% url 'task-list' %}">Tasks</a>
+                <a class="nav-link" href="{% url 'quiz-list' %}">Quizzes</a>
+                {% if request.user.is_staff %}
+                    <a class="nav-link" href="{% url 'admin:index' %}">Admin</a>
+                {% endif %}
+                <span class="user-greeting">Hi, {{ request.user.username }}</span>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="logout-button" type="submit">Log out</button>
+                </form>
+            </div>
+        </nav>
+
+        <section class="hero">
+            <div>
+                <p class="eyebrow">My workspace</p>
+                <h1>Welcome back, {{ request.user.username }}.</h1>
+                <p class="hero-copy">You have {{ tasks|length }} task{{ tasks|length|pluralize }} in your workspace. Plan clearly and finish what matters.</p>
+            </div>
+            <a class="button button-primary" href="{% url 'task-create' %}">
+                <span class="button-icon">+</span>
+                New task
+            </a>
+        </section>
+
+        <section class="toolbar" aria-label="Task controls">
+            <label class="search-box">
+                <span class="search-icon">⌕</span>
+                <input id="task-search" type="search" placeholder="Search title, category, or details..." autocomplete="off">
+            </label>
+            <div class="filter-pills" aria-label="Filter tasks">
+                <button class="filter-pill active" type="button" data-filter="all">All</button>
+                <button class="filter-pill" type="button" data-filter="todo">To do</button>
+                <button class="filter-pill" type="button" data-filter="in_progress">In progress</button>
+                <button class="filter-pill" type="button" data-filter="done">Done</button>
+            </div>
+        </section>
+
+        {% if tasks %}
+            <section class="task-grid" id="task-grid">
+                {% for task in tasks %}
+                    <article class="task-card status-{{ task.status }}" data-status="{{ task.status }}" data-search="{{ task.title|lower }} {{ task.category|lower }} {{ task.description|lower }}">
+                        <div class="task-card-top">
+                            <div class="task-badges">
+                                <span class="status-badge">{{ task.get_status_display }}</span>
+                                <span class="priority-badge priority-{{ task.priority }}">{{ task.get_priority_display }} priority</span>
+                            </div>
+                            {% if task.due_date %}
+                                <time class="due-date" datetime="{{ task.due_date|date:'Y-m-d' }}">
+                                    {{ task.due_date|date:"M d" }}
+                                </time>
+                            {% endif %}
+                        </div>
+                        <h2><a href="{% url 'task-detail' task.pk %}">{{ task.title }}</a></h2>
+                        {% if task.category %}<p class="task-category">{{ task.category }}</p>{% endif %}
+                        <p class="task-description">{{ task.description|default:"No description added."|truncatechars:110 }}</p>
+                        <div class="task-actions">
+                            <a class="button button-secondary button-compact" href="{% url 'task-update' task.pk %}"><span aria-hidden="true">✎</span> Edit</a>
+                            <a class="button button-danger button-compact" href="{% url 'task-delete' task.pk %}"><span aria-hidden="true">⌫</span> Delete</a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </section>
+            <p class="empty-search" id="empty-search" hidden>No tasks match your search.</p>
+        {% else %}
+            <section class="empty-state">
+                <div class="empty-icon">✓</div>
+                <h2>You’re all caught up</h2>
+                <p>Create a new task to get started.</p>
+                <a class="button button-primary" href="{% url 'task-create' %}">
+                    <span class="button-icon">+</span>
+                    Create your first task
+                </a>
+            </section>
+        {% endif %}
+    </main>
+
+    <script>
+        const searchInput = document.querySelector('#task-search');
+        const filterButtons = document.querySelectorAll('.filter-pill');
+        const cards = document.querySelectorAll('.task-card');
+        const emptySearch = document.querySelector('#empty-search');
+        let activeFilter = 'all';
+
+        function filterTasks() {
+            const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const matchesSearch = card.dataset.search.includes(query);
+                const matchesStatus = activeFilter === 'all' || card.dataset.status === activeFilter;
+                const visible = matchesSearch && matchesStatus;
+                card.hidden = !visible;
+                if (visible) visibleCount += 1;
+            });
+
+            if (emptySearch) emptySearch.hidden = visibleCount !== 0;
+        }
+
+        if (searchInput) searchInput.addEventListener('input', filterTasks);
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                filterButtons.forEach(item => item.classList.remove('active'));
+                button.classList.add('active');
+                activeFilter = button.dataset.filter;
+                filterTasks();
+            });
+        });
+    </script>
+</body>
+</html>

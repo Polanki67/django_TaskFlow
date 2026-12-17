@@ -1,0 +1,44 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ quiz.title }}</title>
+    <link rel="stylesheet" href="{% static 'main/css/tasks.css' %}">
+</head>
+<body>
+    <main class="app-shell narrow-shell">
+        <nav class="topbar">
+            <a class="brand" href="{% url 'task-list' %}"><span class="brand-mark">✓</span><span>Taskflow</span></a>
+            <a class="nav-link" href="{% url 'quiz-list' %}">All quizzes</a>
+        </nav>
+        <section class="form-card quiz-form-card">
+            <a class="back-link" href="{% url 'quiz-list' %}">← Back to quizzes</a>
+            <p class="eyebrow">Your quiz</p>
+            <h1>{{ quiz.title }}</h1>
+            {% if quiz.description %}<p class="form-intro">{{ quiz.description }}</p>{% endif %}
+            {% if questions %}
+                <form method="post" class="quiz-answer-form">
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="quiz-question">
+                            {% if field.name == 'participant_name' %}
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {% else %}
+                                <span class="question-number">Question {{ forloop.counter|add:"-1" }}</span>
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {% endif %}
+                            {{ field }}
+                            {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                        </div>
+                    {% endfor %}
+                    <button class="button button-primary auth-submit" type="submit">Submit answers <span>→</span></button>
+                </form>
+            {% else %}
+                <p>This quiz does not have any questions yet.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if object %}Edit task{% else %}Create task{% endif %}</title>
+    <link rel="stylesheet" href="{% static 'main/css/tasks.css' %}">
+</head>
+<body>
+    <main class="app-shell narrow-shell">
+        <nav class="topbar">
+            <a class="brand" href="{% url 'task-list' %}">
+                <span class="brand-mark">✓</span>
+                <span>Taskflow</span>
+            </a>
+        </nav>
+
+        <section class="form-card">
+            <a class="back-link" href="{% url 'task-list' %}">← Back to tasks</a>
+            <p class="eyebrow">{% if object %}Update task{% else %}Create task{% endif %}</p>
+            <h1>{% if object %}Edit your task{% else %}Add a new task{% endif %}</h1>
+            <p class="form-intro">{% if object %}Make changes and save your progress.{% else %}Capture what needs to be done.{% endif %}</p>
+            <form method="post">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="form-alert" role="alert">{{ form.non_field_errors }}</div>
+                {% endif %}
+                <div class="task-form-grid">
+                    {% for field in form %}
+                        <div class="field-group{% if field.name == 'description' %} field-full{% endif %}">
+                            {{ field.label_tag }}
+                            {{ field }}
+                            {% if field.help_text %}<div class="field-help">{{ field.help_text }}</div>{% endif %}
+                            {% for error in field.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="form-actions">
+                    <button class="button button-primary save-button" type="submit">
+                        <span class="button-icon">✓</span>
+                        {% if object %}Save changes{% else %}Create task{% endif %}
+                    </button>
+                    <a class="button button-secondary" href="{% url 'task-list' %}">Cancel</a>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

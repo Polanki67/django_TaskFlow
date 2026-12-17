@@ -1,0 +1,27 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Answers submitted</title>
+    <link rel="stylesheet" href="{% static 'main/css/tasks.css' %}">
+</head>
+<body>
+    <main class="app-shell narrow-shell">
+        <nav class="topbar">
+            <a class="brand" href="{% url 'task-list' %}"><span class="brand-mark">✓</span><span>Taskflow</span></a>
+        </nav>
+        <section class="empty-state submission-success">
+            <div class="empty-icon">✓</div>
+            <p class="eyebrow">Submission complete</p>
+            <h1>Answers submitted</h1>
+            <p>Your answers for “{{ quiz.title }}” have been saved for review.</p>
+            <div class="form-actions centered-actions">
+                <a class="button button-primary" href="{% url 'quiz-list' %}">Back to quizzes</a>
+                <a class="button button-secondary" href="{% url 'task-list' %}">My tasks</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

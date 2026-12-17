@@ -1,0 +1,56 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ task.title }}</title>
+    <link rel="stylesheet" href="{% static 'main/css/tasks.css' %}">
+</head>
+<body>
+    <main class="app-shell narrow-shell">
+        <nav class="topbar">
+            <a class="brand" href="{% url 'task-list' %}">
+                <span class="brand-mark">✓</span>
+                <span>Taskflow</span>
+            </a>
+        </nav>
+
+        <section class="detail-card">
+            <a class="back-link" href="{% url 'task-list' %}">← Back to tasks</a>
+            <div class="detail-heading">
+                <div>
+                    <span class="status-badge status-badge-large">{{ task.get_status_display }}</span>
+                    <h1>{{ task.title }}</h1>
+                    {% if task.category %}<p class="task-category">{{ task.category }}</p>{% endif %}
+                </div>
+                <span class="priority-badge priority-{{ task.priority }}">{{ task.get_priority_display }} priority</span>
+            </div>
+            <div class="detail-section">
+                <h2>Description</h2>
+                <p>{{ task.description|default:"No description added." }}</p>
+            </div>
+            <div class="detail-meta">
+                <div>
+                    <span>Due date</span>
+                    <strong>{% if task.due_date %}{{ task.due_date|date:"F d, Y" }}{% else %}Not set{% endif %}</strong>
+                </div>
+                <div>
+                    <span>Created</span>
+                    <strong>{{ task.created_at|date:"M d, Y" }}</strong>
+                </div>
+            </div>
+            <div class="form-actions">
+                <a class="button button-primary" href="{% url 'task-update' task.pk %}">
+                    <span class="button-icon">✎</span>
+                    Edit task
+                </a>
+                <a class="button button-danger" href="{% url 'task-delete' task.pk %}">
+                    <span class="button-icon">⌫</span>
+                    Delete
+                </a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
